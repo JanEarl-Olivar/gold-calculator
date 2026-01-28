@@ -1,26 +1,46 @@
 <template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
+  <div class="app-shell">
+    <AppHeader :session="session" @logout="onLogout" />
+    <main class="container">
+      <router-view :key="$route.fullPath" @auth-changed="refreshSession" />
+    </main>
+    <AppFooter />
+  </div>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import AppHeader from './components/AppHeader.vue'
+import AppFooter from './components/AppFooter.vue'
+import { getSession, logout } from './services/auth'
 
 export default {
   name: 'App',
-  components: {
-    HelloWorld
+  components: { AppHeader, AppFooter },
+  data() {
+    return { session: getSession() }
+  },
+  mounted() {
+    window.addEventListener('storage', this.refreshSession)
+    this.refreshSession()
+  },
+  beforeUnmount() {
+    window.removeEventListener('storage', this.refreshSession)
+  },
+  methods: {
+    refreshSession() {
+      this.session = getSession()
+    },
+    onLogout() {
+      logout()
+      this.refreshSession()
+      this.$router.push({ name: 'auth' })
+    }
   }
 }
 </script>
 
 <style>
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
+  font-family: inherit;
 }
 </style>
